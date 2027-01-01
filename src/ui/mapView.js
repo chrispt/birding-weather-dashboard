@@ -4,6 +4,7 @@
  */
 
 import store from '../state/store.js';
+import { buildHotspotPopupHtml } from './hotspotPopup.js';
 
 let map = null;
 let userMarker = null;
@@ -259,15 +260,7 @@ export function updateMapHotspots(hotspots) {
             icon: createMarkerIcon('hotspot')
         }).addTo(map);
 
-        const escapedName = h.name.replace(/"/g, '&quot;');
-        marker.bindPopup(`
-            <strong>${h.name}</strong><br>
-            ${h.speciesCount || '?'} species<br>
-            <button class="btn btn--primary" style="margin-top:8px;padding:4px 8px;font-size:12px;cursor:pointer;"
-                    data-hotspot-lat="${h.lat}" data-hotspot-lon="${h.lon}" data-hotspot-name="${escapedName}">
-                Check Weather
-            </button>
-        `);
+        marker.bindPopup(buildHotspotPopupHtml(h));
 
         hotspotMarkers.push(marker);
     });

@@ -26,6 +26,7 @@ import {
     convertWindSpeed,
     convertTemperature
 } from './utils/formatting.js';
+import { escapeHtml } from './utils/escapeHtml.js';
 import { REFRESH_INTERVAL_SECONDS } from './config/constants.js';
 import {
     setWidgetsLoading,
@@ -362,7 +363,7 @@ async function loadHotspots() {
 
     if (error) {
         console.warn('Failed to fetch hotspots:', error);
-        elements.hotspots.innerHTML = `<p style="color: var(--color-text-secondary);">${error.message || 'Failed to load hotspots'}</p>`;
+        elements.hotspots.innerHTML = `<p style="color: var(--color-text-secondary);">${escapeHtml(error.message || 'Failed to load hotspots')}</p>`;
         return;
     }
 
