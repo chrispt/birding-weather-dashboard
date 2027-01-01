@@ -4,6 +4,31 @@
  * used by recent locations, saved locations, and search results.
  */
 
+import { escapeHtml } from '../utils/escapeHtml.js';
+
+/**
+ * Build the markup for a list of location items.
+ * @param {Array<{lat: number, lon: number, name: string}>} locations
+ * @param {boolean} showDelete - Whether to include delete buttons
+ * @returns {string}
+ */
+export function buildLocationListHtml(locations, showDelete) {
+    if (showDelete) {
+        return locations.map(loc => `
+            <div class="location-dropdown__item location-dropdown__item--saved" data-lat="${escapeHtml(loc.lat)}" data-lon="${escapeHtml(loc.lon)}" data-name="${escapeHtml(loc.name)}">
+                <span>${escapeHtml(loc.name)}</span>
+                <button class="delete-btn" data-name="${escapeHtml(loc.name)}">\u00d7</button>
+            </div>
+        `).join('');
+    }
+
+    return locations.map(loc => `
+            <button class="location-dropdown__item" data-lat="${escapeHtml(loc.lat)}" data-lon="${escapeHtml(loc.lon)}" data-name="${escapeHtml(loc.name)}">
+                ${escapeHtml(loc.name)}
+            </button>
+        `).join('');
+}
+
 /**
  * Render a list of location items into a container using event delegation.
  * @param {HTMLElement} container - The DOM element to render into
@@ -22,20 +47,7 @@ export function renderLocationList(container, locations, options) {
         return;
     }
 
-    if (showDelete) {
-        container.innerHTML = locations.map(loc => `
-            <div class="location-dropdown__item location-dropdown__item--saved" data-lat="${loc.lat}" data-lon="${loc.lon}" data-name="${loc.name}">
-                <span>${loc.name}</span>
-                <button class="delete-btn" data-name="${loc.name}">\u00d7</button>
-            </div>
-        `).join('');
-    } else {
-        container.innerHTML = locations.map(loc => `
-            <button class="location-dropdown__item" data-lat="${loc.lat}" data-lon="${loc.lon}" data-name="${loc.name}">
-                ${loc.name}
-            </button>
-        `).join('');
-    }
+    container.innerHTML = buildLocationListHtml(locations, showDelete);
 
     // Remove previous handler to avoid stacking, then attach new one
     removeHandler(container);

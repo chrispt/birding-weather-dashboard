@@ -3,6 +3,8 @@
  * Extracted from main.js to keep the entry point focused on orchestration.
  */
 
+import { escapeHtml } from '../utils/escapeHtml.js';
+
 let container = null;
 let onHotspotSelect = null;
 
@@ -29,6 +31,20 @@ export function initHotspotsView(hotspotsContainer, callbacks) {
 }
 
 /**
+ * Build the markup for a list of hotspot cards.
+ * @param {Array} hotspots
+ * @returns {string}
+ */
+export function buildHotspotCardsHtml(hotspots) {
+    return hotspots.map(h => `
+        <div class="hotspot-card" data-lat="${escapeHtml(h.lat)}" data-lon="${escapeHtml(h.lon)}" data-name="${escapeHtml(h.name)}">
+            <div class="hotspot-card__name">${escapeHtml(h.name)}</div>
+            <div class="hotspot-card__species">${escapeHtml(h.speciesCount || '?')} species</div>
+        </div>
+    `).join('');
+}
+
+/**
  * Render hotspot cards into the container.
  * @param {Array} hotspots
  */
@@ -47,10 +63,5 @@ export function renderHotspots(hotspots) {
 
     const top6 = hotspots.slice(0, 6);
 
-    container.innerHTML = top6.map(h => `
-        <div class="hotspot-card" data-lat="${h.lat}" data-lon="${h.lon}" data-name="${h.name}">
-            <div class="hotspot-card__name">${h.name}</div>
-            <div class="hotspot-card__species">${h.speciesCount || '?'} species</div>
-        </div>
-    `).join('');
+    container.innerHTML = buildHotspotCardsHtml(top6);
 }
